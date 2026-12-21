@@ -451,20 +451,25 @@ export class EverwoldClient {
     const keys = this.requireKeys()
     const amountIn = this.parseAmount(from, p.amountIn)
 
-    // Resolve minOut: explicit, else quote × (1 - slippage).
+    const info = await this.api.relayInfo()
+
+    // Resolve minOut: explicit, else (quote - relayer fee taken from the proceeds) × (1 - slippage).
+    // Without the fee term a small sale into a quote asset (e.g. a stock into USDG) always fails the
+    // relayer's simulation with "insufficient output", because the flat relayer fee exceeds the slippage.
     let minOut: BigNumber
     if (p.minOut !== undefined) {
       minOut = this.parseAmount(to, p.minOut)
     } else {
       const quoted = await quoteAmountOut(from, to, amountIn, this.provider)
       if (!quoted) throw new Error(`could not price ${from.symbol} → ${to.symbol}; pass minOut explicitly`)
+      const outFee = isQuoteAsset(from) ? BigNumber.from(0) : feeForAsset(info, to.assetId)
+      const net = quoted.gt(outFee) ? quoted.sub(outFee) : BigNumber.from(0)
       const bps = Math.round((p.slippagePct ?? 1) * 100)
-      minOut = quoted.mul(10_000 - bps).div(10_000)
+      minOut = net.mul(10_000 - bps).div(10_000)
     }
 
     const route = p.route ?? (await resolveRoute(from, to, this.provider, this.api))
 
-    const info = await this.api.relayInfo()
     // The vault pays the relayer on whichever leg is a quote: on the input when selling a
     // quote, on the proceeds when selling a memecoin. Exactly one must be zero.
     const sellingAQuote = isQuoteAsset(from)
