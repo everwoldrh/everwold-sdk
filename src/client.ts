@@ -62,6 +62,20 @@ export interface Balance {
   liveEpoch: number
 }
 
+/**
+ * Robinhood Chain's base fee is ~0.02 gwei, but ethers v5 defaults the priority fee to 1.5 gwei. That is ~75x
+ * overpayment and, for a wallet holding only a little ETH, makes gas estimation fail with a misleading
+ * "Invalid transaction proof". The sequencer orders by arrival, so no tip is needed.
+ */
+class RobinhoodProvider extends ethers.providers.JsonRpcProvider {
+  async getFeeData() {
+    const fd = await super.getFeeData()
+    const base = (await this.getBlock('latest')).baseFeePerGas
+    if (!base) return fd
+    return { ...fd, maxPriorityFeePerGas: ethers.BigNumber.from(0), maxFeePerGas: base.mul(3).add(1) }
+  }
+}
+
 export class EverwoldClient {
   readonly api: EverwoldApi
   /** The Private Bridge endpoints (/zcash/*). The bridge* methods below drive them. */
@@ -76,7 +90,7 @@ export class EverwoldClient {
     this.api = new EverwoldApi(opts.apiUrl || DEFAULT_API_URL)
     this.bridgeApi = new BridgeApi(opts.apiUrl || DEFAULT_API_URL)
     this.p2pApi = new P2PApi(opts.apiUrl || DEFAULT_API_URL)
-    this.provider = new ethers.providers.JsonRpcProvider(opts.rpcUrl || DEPLOYMENT.rpcUrl, {
+    this.provider = new RobinhoodProvider(opts.rpcUrl || DEPLOYMENT.rpcUrl, {
       chainId: DEPLOYMENT.chainId,
       name: DEPLOYMENT.network,
     })
