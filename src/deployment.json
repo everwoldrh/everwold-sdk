@@ -1,0 +1,96 @@
+{
+  "network": "robinhood",
+  "chainId": 4663,
+  "rpcUrl": "https://rpc.mainnet.chain.robinhood.com",
+  "indexerUrl": "",
+  "relayerUrl": "",
+  "explorer": "https://robinhoodchain.blockscout.com",
+  "deployBlock": 141792407,
+  "logChunk": 1000,
+  "merkleTreeHeight": 26,
+  "admin": "0x5282F354675F5CDB0c339dc196a39A9810679C8D",
+  "vault": "0x72BD8561F4BE25BE81158576871CA9053d8fF561",
+  "swapLogic": "0x4275872b1eD498365d9cDA1DE20162dBD2678E06",
+  "swapLogicImpl": "0xDbbc4d980959103Ded935e89a05220Ac6641f7aE",
+  "verifier2": "0x5EfF27321F81516dFc3c1CDF45091748D92dd2bc",
+  "hasher": "0x4eDAfFdeCA9F494cF52e8D9AAAb5EeeeEEEa9f44",
+  "hasher4": "0x030cD30C4C2d16F5611F9872d43CC92feb26FaE1",
+  "weth": "0x0bd7d308f8e1639fab988df18a8011f41eacad73",
+  "routers": {
+    "v2": "0x89e5db8b5aa49aa85ac63f691524311aeb649eba",
+    "v3": "0xcaf681a66d020601342297493863e78c959e5cb2",
+    "v4": "0x0f4A77C1E332535B8Fa342F0731d108a0DC5a9e4"
+  },
+  "quoters": {
+    "v3": "0x33e885ed0ec9bf04ecfb19341582aadcb4c8a9e7",
+    "v4": "0x8dc178efb8111bb0973dd9d722ebeff267c98f94"
+  },
+  "v3Pools": [
+    {
+      "tokenA": "0x0bd7d308f8e1639fab988df18a8011f41eacad73",
+      "tokenB": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+      "fee": 100
+    },
+    {
+      "tokenA": "0x0bd7d308f8e1639fab988df18a8011f41eacad73",
+      "tokenB": "0x020bfc650a365f8bb26819deaabf3e21291018b4",
+      "fee": 10000
+    },
+    {
+      "tokenA": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+      "tokenB": "0x020bfc650a365f8bb26819deaabf3e21291018b4",
+      "fee": 10000
+    },
+    {
+      "tokenA": "0x0bd7d308f8e1639fab988df18a8011f41eacad73",
+      "tokenB": "0x39dbed3a2bd333467115de45665cc57f813c4571",
+      "fee": 10000
+    },
+    {
+      "tokenA": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+      "tokenB": "0x39dbed3a2bd333467115de45665cc57f813c4571",
+      "fee": 10000
+    }
+  ],
+  "nativeCurrency": {
+    "name": "Ether",
+    "symbol": "ETH",
+    "decimals": 18
+  },
+  "protocolFee": {
+    "swapBps": 50,
+    "withdrawBps": 50,
+    "recipient": "0x5282F354675F5CDB0c339dc196a39A9810679C8D",
+    "feeAssets": [
+      "eth",
+      "usdg"
+    ]
+  },
+  "assets": {
+    "eth": {
+      "token": "0x0000000000000000000000000000000000000000",
+      "decimals": 18,
+      "native": true
+    },
+    "usdg": {
+      "token": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+      "decimals": 6,
+      "native": false
+    },
+    "cashcat": {
+      "token": "0x020bfc650a365f8bb26819deaabf3e21291018b4",
+      "decimals": 18,
+      "native": false
+    },
+    "pipedog": {
+      "token": "0x5Cb6F181081301b44905F3ae15419112ecaBd8A6",
+      "decimals": 18,
+      "native": false
+    },
+    "pons": {
+      "token": "0x39dBED3a2bd333467115dE45665cC57F813C4571",
+      "decimals": 18,
+      "native": false
+    }
+  }
+}
