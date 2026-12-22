@@ -35,7 +35,7 @@ import {
 } from './config.js'
 
 export interface EverwoldClientOptions {
-  /** Backend base URL. Defaults to https://o-c7f2a9.darkbloom.site */
+  /** Backend base URL. Defaults to https://api.everwold.xyz */
   apiUrl?: string
   /** JSON-RPC URL for chain reads (deposits + epoch/event lookups). Defaults to the bundled Alchemy endpoint. */
   rpcUrl?: string

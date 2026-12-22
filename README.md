@@ -1,6 +1,6 @@
 # @everwold/sdk
 
-Headless Node SDK for **[Everwold Cash](https://everwold.pages.dev)** — a multi-asset ZK
+Headless Node SDK for **[Everwold Cash](https://everwold.xyz)** — a multi-asset ZK
 privacy pool + shielded DEX on the Robinhood Chain. Deposit, compute your private balance,
 swap and withdraw from a script, a backend, or an autonomous agent — **no browser, no
 custodian**. Every proof is generated locally; no key ever leaves your process.

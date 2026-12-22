@@ -14,8 +14,8 @@ const require = createRequire(import.meta.url)
 const { groth16, zKey } = require('snarkjs')
 const { utils: ffutils } = require('ffjavascript')
 
-const DEFAULT_WASM_URL = 'https://everwold.pages.dev/circuits/transaction2.wasm'
-const DEFAULT_ZKEY_URL = 'https://everwold.pages.dev/circuits/transaction2.zkey'
+const DEFAULT_WASM_URL = 'https://everwold.xyz/circuits/transaction2.wasm'
+const DEFAULT_ZKEY_URL = 'https://everwold.xyz/circuits/transaction2.zkey'
 
 export interface SolidityProof {
   pA: [string, string]

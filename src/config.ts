@@ -32,7 +32,7 @@ export interface Deployment {
 export const DEPLOYMENT = deployment as unknown as Deployment
 
 // Live deployment addresses (bundled defaults; override via EverwoldClient options).
-export const DEFAULT_API_URL = 'https://o-c7f2a9.darkbloom.site'
+export const DEFAULT_API_URL = 'https://api.everwold.xyz'
 export const RELAYER_ADDRESS = '0xf8F825e3840bA0A76C7E23E78dA7Cf6444D8d2c0'
 export const EXPLORER = 'https://robinhoodchain.blockscout.com'
 

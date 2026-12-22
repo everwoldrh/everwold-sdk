@@ -1,7 +1,7 @@
 {
   "name": "@everwold/sdk",
-  "version": "0.3.2",
-  "description": "Headless Node SDK for Everwold Cash \u2014 deposit, scan your private balance, swap, withdraw, bridge ZEC/SOL/BTC and cash out to fiat (P2P via Peer) privately on the Everwold ZK privacy pool + shielded DEX (Robinhood Chain).",
+  "version": "0.3.3",
+  "description": "Headless Node SDK for Everwold Cash — deposit, scan your private balance, swap, withdraw, bridge ZEC/SOL/BTC and cash out to fiat (P2P via Peer) privately on the Everwold ZK privacy pool + shielded DEX (Robinhood Chain).",
   "license": "MIT",
   "type": "module",
   "publishConfig": {
@@ -42,13 +42,5 @@
   "devDependencies": {
     "@types/node": "^20.11.0",
     "typescript": "^5.6.3"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/everwoldrh/everwold-sdk.git"
-  },
-  "homepage": "https://everwold.pages.dev",
-  "bugs": {
-    "url": "https://github.com/everwoldrh/everwold-sdk/issues"
   }
 }
