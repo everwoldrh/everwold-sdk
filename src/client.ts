@@ -2,6 +2,7 @@
 // shielded DEX so an agent or a dev can deposit, read their private balance, swap and
 // withdraw with a single object. No user key ever leaves the process; withdrawals and
 // swaps are relayed (the vault reimburses the relayer in-asset), deposits are self-signed.
+import { GiftApi, isFinalGiftStatus, type GiftBrand, type GiftOrder, type GiftProduct } from './gift.js'
 import { ethers, BigNumber } from 'ethers'
 import { Utxo } from './crypto/utxo.js'
 import { Keypair, deriveSwapKeypair } from './crypto/keypair.js'
@@ -81,6 +82,7 @@ export class EverwoldClient {
   /** The Private Bridge endpoints (/zcash/*). The bridge* methods below drive them. */
   readonly bridgeApi: BridgeApi
   readonly p2pApi: P2PApi
+  readonly giftApi: GiftApi
   readonly provider: ethers.providers.JsonRpcProvider
   signer?: ethers.Signer
   keys?: DerivedKeys
@@ -90,6 +92,7 @@ export class EverwoldClient {
     this.api = new EverwoldApi(opts.apiUrl || DEFAULT_API_URL)
     this.bridgeApi = new BridgeApi(opts.apiUrl || DEFAULT_API_URL)
     this.p2pApi = new P2PApi(opts.apiUrl || DEFAULT_API_URL)
+    this.giftApi = new GiftApi(opts.apiUrl || DEFAULT_API_URL)
     this.provider = new RobinhoodProvider(opts.rpcUrl || DEPLOYMENT.rpcUrl, {
       chainId: DEPLOYMENT.chainId,
       name: DEPLOYMENT.network,
@@ -718,6 +721,46 @@ export class EverwoldClient {
     // `amount` (the relayer fee comes out of the note on top).
     const txHash = await this.withdraw(asset.key, amountWei, order.payTo, onProgress)
     return { order, txHash }
+  }
+
+  // ---- gift cards -----------------------------------------------------------------------
+  giftSearch(q: string, country?: string): Promise<GiftBrand[]> {
+    return this.giftApi.products(q, country).then((r: { products: GiftBrand[] }) => r.products)
+  }
+  giftProduct(slug: string): Promise<GiftProduct> {
+    return this.giftApi.product(slug)
+  }
+  /**
+   * Buy a gift card from the private balance. ETH leaves the vault through a relayed withdrawal into a one-time
+   * bridge route (ETH on Robinhood Chain -> USDC on Base); a one-time wallet then buys the card from Bitrefill.
+   * Resolves once the order is done (the code is in `order.code`) or ends in a final state.
+   */
+  async giftBuy(
+    p: { slug: string; packageValue: string; refundAddress?: string; waitMs?: number },
+    onProgress: ProgressFn = () => {},
+  ): Promise<{ order: GiftOrder; txHash: string }> {
+    const keys = this.requireKeys()
+    const refundAddress = p.refundAddress ?? (await this.address())
+    if (!refundAddress || !ethers.utils.isAddress(refundAddress)) throw new Error('giftBuy needs a refundAddress (an EVM address on this chain) or a signer')
+    const auth = await this.bridgeApi.ownerHeader(keys)
+    if (!auth.authorization) throw new Error('could not sign in to the gift service')
+    onProgress('Reserving the card and the bridge route…')
+    let order = await this.giftApi.createOrder({ slug: p.slug, packageValue: p.packageValue, refundAddress }, auth)
+    if (!order.payTo || !order.amountWei) throw new Error('the gift service did not return a payment address')
+    const txHash = await this.withdraw(this.nativeAsset().key, ethers.BigNumber.from(order.amountWei), order.payTo, onProgress)
+    onProgress('Paid. Waiting for the bridge and the card…')
+    const until = Date.now() + (p.waitMs ?? 20 * 60_000)
+    while (!isFinalGiftStatus(order.status) && Date.now() < until) {
+      await new Promise((r) => setTimeout(r, 6000))
+      try { order = await this.giftApi.order(order.token, await this.bridgeApi.ownerHeader(keys)); onProgress(`Order ${order.status}`) } catch { /* transient: poll again */ }
+    }
+    return { order, txHash }
+  }
+  async giftOrder(token: string): Promise<GiftOrder> {
+    return this.giftApi.order(token, await this.bridgeApi.ownerHeader(this.requireKeys()))
+  }
+  async giftOrders(): Promise<GiftOrder[]> {
+    return this.giftApi.orders(await this.bridgeApi.ownerHeader(this.requireKeys()))
   }
 
   /** Where an order's money actually is (read from the chains, not the status). */

@@ -88,3 +88,4 @@ export { VAULT_ABI, ERC20_ABI, SWAP_PARAMS_TUPLE } from './abis.js'
 
 // Everwold on Solana: deposit (wallet-signed), scan, withdraw, swap and merge (relayed).
 export * as solana from './solana.js'
+export * from './gift.js'

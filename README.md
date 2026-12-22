@@ -233,3 +233,14 @@ exposes `get_status`, `get_balances`, `quote_swap`, `deposit`, `swap`, `withdraw
 ## License
 
 MIT
+
+## Gift cards
+
+```js
+const brands = await client.giftSearch('amazon', 'US')            // [{ slug, name, countries, ... }]
+const product = await client.giftProduct('amazon_com-usa')        // packages with USD prices
+const { order } = await client.giftBuy({ slug: 'amazon_com-usa', packageValue: '5' }, console.log)
+console.log(order.status, order.code)                              // 'done' + the redemption info, only for you
+```
+
+The card is paid from your private ETH balance. The order runs through a one-time Base wallet, so the card shop never sees your wallet. Cards up to $100.
