@@ -1,6 +1,6 @@
 {
   "name": "@everwold/sdk",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "description": "Headless Node SDK for Everwold Cash — deposit, scan your private balance, swap, withdraw, bridge ZEC/SOL/BTC and cash out to fiat (P2P via Peer) privately on the Everwold ZK privacy pool + shielded DEX (Robinhood Chain).",
   "license": "MIT",
   "type": "module",

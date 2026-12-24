@@ -24,6 +24,8 @@ export interface Deployment {
   routers: { v2: string; v3: string; v4: string }
   quoters?: { v3?: string; v4?: string }
   v3Pools?: { tokenA: string; tokenB: string; fee: number }[]
+  /** Pinned Uniswap v4 pools, quoted in native ETH. Pinned here on purpose: anyone can open a look-alike v4 pool. */
+  v4Pools?: { token: string; fee: number; tickSpacing: number; hooks: string }[]
   nativeCurrency: { name: string; symbol: string; decimals: number }
   protocolFee?: { swapBps: number; withdrawBps: number; recipient: string; feeAssets: string[] }
   assets: Record<string, AssetConfig>

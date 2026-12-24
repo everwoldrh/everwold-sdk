@@ -91,6 +91,19 @@
       "token": "0x39dBED3a2bd333467115dE45665cC57F813C4571",
       "decimals": 18,
       "native": false
+    },
+    "everwold": {
+      "token": "0xe4076c7032f20976C949d06FBCfdd2A90923A508",
+      "decimals": 18,
+      "native": false
     }
-  }
+  },
+  "v4Pools": [
+    {
+      "token": "0xe4076c7032f20976C949d06FBCfdd2A90923A508",
+      "fee": 0,
+      "tickSpacing": 200,
+      "hooks": "0xB496109611aAFb4F4B3792fff19F7bc80e5D65Cc"
+    }
+  ]
 }

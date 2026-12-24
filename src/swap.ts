@@ -89,8 +89,49 @@ async function deepestV3FeeOnChain(provider: ethers.providers.Provider, tokenIn:
   return best ? best.fee : null
 }
 
-/** Route a from→to pair through the deepest available pool (V3 preferred, then V2). */
-export async function resolveRoute(from: Asset, to: Asset, provider: ethers.providers.Provider, api?: EverwoldApi): Promise<SwapRoute> {
+// ---- pinned Uniswap v4 pools (token / native ETH) ----
+/** The pinned pool for this pair, or null when neither side is a v4 token. */
+function v4Leg(from: Asset, to: Asset) {
+  const pools = DEPLOYMENT.v4Pools ?? []
+  const find = (a: Asset) => pools.find((p) => p.token.toLowerCase() === a.token.toLowerCase())
+  const pool = find(from) ?? find(to)
+  if (!pool) return null
+  const buying = isNativeAsset(from)
+  if (!buying && !isNativeAsset(to)) throw new Error(`${(find(from) ? from : to).symbol} only trades against ETH — swap through ETH`)
+  // v4 uses the raw currencies (address(0) = ETH), and ETH always sorts first
+  const key = [ZERO, pool.token, pool.fee, pool.tickSpacing, pool.hooks]
+  return { key, zeroForOne: buying, currencyIn: buying ? ZERO : pool.token, currencyOut: buying ? pool.token : ZERO }
+}
+
+function encodeV4Single(leg: NonNullable<ReturnType<typeof v4Leg>>, amountIn: BigNumber, minOut: BigNumber): SwapRoute {
+  const swap = coder.encode(
+    ['tuple((address,address,uint24,int24,address),bool,uint128,uint128,uint256,bytes)'],
+    [[leg.key, leg.zeroForOne, amountIn, minOut, 0, '0x']],
+  )
+  const settle = coder.encode(['address', 'uint256'], [leg.currencyIn, amountIn])
+  const take = coder.encode(['address', 'uint256'], [leg.currencyOut, minOut])
+  // SWAP_EXACT_IN_SINGLE, SETTLE_ALL, TAKE_ALL inside the UniversalRouter's V4_SWAP command
+  return encodeV4Route('0x10', [coder.encode(['bytes', 'bytes[]'], ['0x060c0f', [swap, settle, take]])])
+}
+
+const V4_QUOTER_ABI = [
+  'function quoteExactInputSingle((tuple(address currency0, address currency1, uint24 fee, int24 tickSpacing, address hooks) poolKey, bool zeroForOne, uint128 exactAmount, bytes hookData) params) returns (uint256 amountOut, uint256 gasEstimate)',
+]
+
+/** Route a from→to pair: a pinned V4 pool if the token has one, else the deepest V3 pool, else V2.
+ *  V4 routes encode the exact amounts, so pass `amounts` (input net of the protocol fee). */
+export async function resolveRoute(
+  from: Asset,
+  to: Asset,
+  provider: ethers.providers.Provider,
+  api?: EverwoldApi,
+  amounts?: { amountIn: BigNumber; minOut: BigNumber },
+): Promise<SwapRoute> {
+  const v4 = v4Leg(from, to)
+  if (v4) {
+    if (!amounts) throw new Error('a v4 route needs amountIn and minOut')
+    return encodeV4Single(v4, amounts.amountIn, amounts.minOut)
+  }
   const tokenIn = effectiveToken(from)
   const tokenOut = effectiveToken(to)
 
@@ -171,6 +212,16 @@ export async function quoteAmountOut(from: Asset, to: Asset, amountIn: BigNumber
   if (amountIn.lte(0)) return null
   const tokenIn = effectiveToken(from)
   const tokenOut = effectiveToken(to)
+  const v4 = v4Leg(from, to)
+  if (v4) {
+    try {
+      const quoter = new ethers.Contract(DEPLOYMENT.quoters!.v4!, V4_QUOTER_ABI, provider)
+      const res = await quoter.callStatic.quoteExactInputSingle({ poolKey: v4.key, zeroForOne: v4.zeroForOne, exactAmount: amountIn, hookData: '0x' })
+      return res.amountOut.gt(0) ? afterProtocolFee(res.amountOut) : null
+    } catch {
+      return null
+    }
+  }
   if (DEPLOYMENT.routers.v3 !== ZERO) {
     try {
       const v3 = await quoteV3(provider, tokenIn, tokenOut, amountIn)

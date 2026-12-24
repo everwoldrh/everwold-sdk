@@ -244,3 +244,6 @@ console.log(order.status, order.code)                              // 'done' + t
 ```
 
 The card is paid from your private ETH balance. The order runs through a one-time Base wallet, so the card shop never sees your wallet. Cards up to $100.
+
+## $EVERWOLD (v4)
+`swap` works for `everwold` against `eth` only (Uniswap v4 pool; its hook takes 3% per swap). Swap through ETH to get to or from USDG.

@@ -471,7 +471,10 @@ export class EverwoldClient {
       minOut = net.mul(10_000 - bps).div(10_000)
     }
 
-    const route = p.route ?? (await resolveRoute(from, to, this.provider, this.api))
+    // v4 routes carry the exact input the vault hands the router: a quote input has the protocol fee taken off first.
+    const bps = isQuoteAsset(from) ? (DEPLOYMENT.protocolFee?.swapBps ?? 0) : 0
+    const routerIn = amountIn.sub(amountIn.mul(bps).div(10_000))
+    const route = p.route ?? (await resolveRoute(from, to, this.provider, this.api, { amountIn: routerIn, minOut }))
 
     // The vault pays the relayer on whichever leg is a quote: on the input when selling a
     // quote, on the proceeds when selling a memecoin. Exactly one must be zero.

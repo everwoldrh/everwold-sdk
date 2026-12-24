@@ -192,7 +192,6 @@ export class SolanaMergeRequired extends Error {
 const KNOWN_SYMBOLS: Record<string, string> = {
   So11111111111111111111111111111111111111112: 'SOL',
   EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v: 'USDC',
-  '42gnPdvUrRgHyAkt6dXtwLd84HwX14CtwCx4wS6gjN33': 'EVERWOLD',
 }
 
 /** GET /solana/params as returned by the backend -> SolanaParams (with the v1 aliases). */
